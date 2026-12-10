@@ -2,6 +2,31 @@
 
 Review externally gathered signals, turn dated evidence into daily and weekly reports, and carry open questions into the next search. The source registry, scorecards and routing templates describe how reviewed signals could be used within RTS.
 
+## Save a watch and ask again
+
+In Codex or Claude Code, give the agent the two listing URLs and say:
+
+> この2件を「瀬戸夜勤」で覚えて。瀬戸市の介護夜勤で、確定報酬は1勤務25,000円以上、駐車場無料、募集中が必須。次回は「前回から変わった？」で同じ条件を調べて。
+
+Next time ask **「瀬戸夜勤、前回から変わった？」**. The agent loads the stored URLs, rules, search terms and unresolved questions, uses its available research tools, records the pass, and reports which candidates entered, dropped out or need a check. With exactly one saved watch the name is optional. Both agents must use the same database to continue the same history.
+
+[Open the four-pass fictional example](examples/saved-watch/report.md). It follows one job from eligible, to excluded after a parking charge, to unknown, to eligible again. Its pay ceiling rose while confirmed pay held steady. Two sources disagreed on travel reimbursement, one became unavailable, then both agreed.
+
+Python CLI equivalent (from the repository root):
+
+```sh
+python3 scripts/signal_watch.py save 瀬戸夜勤デモ examples/saved-watch/conditions.json
+python3 scripts/signal_watch.py resume 瀬戸夜勤デモ
+python3 scripts/signal_watch.py record --watch 瀬戸夜勤デモ examples/saved-watch/passes/*.json
+python3 scripts/signal_watch.py report 瀬戸夜勤デモ --period weekly
+```
+
+The database defaults to `$XDG_DATA_HOME/rts-signal-feeds/watches.sqlite3` or `~/.local/share/rts-signal-feeds/watches.sqlite3`. Set `--db PATH` before the command to choose a shared or temporary file. Use `list` to see saved names. A new name preserves an existing watch when changing its criteria. Record accepts prior v1 snapshots with matching item, topic, source ID and target URL. Retrying an identical pass is safe. A conflicting timestamp or invalid pass rolls back the batch.
+
+Use a separate target ID for each item and source URL. Target `fields` names readings that this source needs to confirm; a missing required source keeps that field uncertain. Rules support exact text or numeric equality (`eq`), an inclusive minimum (`gte`), or an inclusive maximum (`lte`). `required` gates inclusion and `preferred` is reported separately. A rule with `subtract` deducts a confirmed same-unit expense. For a buyer who accepts paid parking, omit the zero-parking rule and use confirmed pay minus parking as the threshold. Use the actual offer field for a fixed-pay rule and keep any advertised ceiling in a separate field.
+
+Eligibility is evaluated at each pass: one confirmed failed requirement excludes a candidate, otherwise an unresolved requirement leaves it pending. Each disagreement keeps its opening evidence and remains open through unavailable or partial passes until matching verified readings from every involved source are recorded together. Historical `report --end YYYY-MM-DD` replays only the records available by that date. Live page access depends on the calling agent.
+
 ## Try the job example
 
 Open this repository in Codex or Claude Code and ask the **signal-review** skill:

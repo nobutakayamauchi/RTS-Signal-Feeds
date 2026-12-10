@@ -46,6 +46,15 @@ def timestamp(value):
     return stamp.astimezone(JST)
 
 
+def reference_url(value):
+    url = plain(value)
+    parts = urlsplit(url)
+    if (parts.scheme not in {"https", "http"} or not parts.hostname or parts.username is not None
+            or re.search(r"[\s<>\\]", url)):
+        raise ValueError("expected HTTP(S) source URL")
+    return url
+
+
 @dataclass(frozen=True)
 class Search:
     name: str
@@ -88,11 +97,7 @@ def parse_snapshot(data):
     searches = {}
     for row in rows(data, "searches"):
         name, status = plain(row["source"]), plain(row["status"])
-        url = plain(row["url"])
-        parts = urlsplit(url)
-        if (parts.scheme not in {"https", "http"} or not parts.hostname or parts.username is not None
-                or re.search(r"[\s<>\\]", url)):
-            raise ValueError(f"{name}: expected public HTTP(S) reference")
+        url = reference_url(row["url"])
         if status not in COVERAGE or name in searches:
             raise ValueError(f"{name}: invalid or duplicate search")
         searches[name] = Search(name, plain(row["query"]), status, url, at)
@@ -129,12 +134,12 @@ def parse_snapshot(data):
     return Snapshot(topic, at, searches, dict(readings), sweep)
 
 
-def assess(readings, at):
+def assess(readings, at, expected=()):
     values = {(r.value, r.unit, r.better) for r in readings if r.value is not None}
     current = [r for r in readings if r.source.at == at]
     if len({(r.value, r.unit, r.better) for r in current if r.value is not None}) > 1:
         return "出典間の相違"
-    if len(current) != len(readings):
+    if len(current) != len(readings) or set(expected).difference(r.source.name for r in current):
         return "未再確認の出典あり"
     if len(values) != 1 or any(r.certainty != "verified" for r in current):
         return "要確認"
@@ -158,7 +163,52 @@ def line_list(lines):
     return [f"- {line}" for line in lines] or ["- 該当なし"]
 
 
-def render(history, period="daily", end=None, next_only=False):
+@dataclass
+class Discrepancy:
+    key: tuple[str, str]
+    opened: datetime
+    opening: tuple[Reading, ...]
+    latest: tuple[Reading, ...]
+    closed: datetime | None = None
+
+    def evidence(self, readings):
+        return " ／ ".join(r.show() for r in readings)
+
+    def summary(self):
+        title = "／".join(md(word) for word in self.key)
+        opened = f"{self.opened:%Y-%m-%d %H:%M} 発見 · {self.evidence(self.opening)}"
+        if self.closed:
+            return f"**解消** · {title} · {opened} → {self.closed:%Y-%m-%d %H:%M} 全出典で一致 · {self.evidence(self.latest)}"
+        return f"**未解消** · {title} · {opened} · 直近の記録 {self.evidence(self.latest)}"
+
+    def followup(self):
+        queries = " ／ ".join(f"{r.source.link()}「{md(r.source.query)}」" for r in self.latest)
+        return f"出典間の相違（{self.opened:%Y-%m-%d} から未解消） · 「{md(self.key[0])} {md(self.key[1])}」を再照合 · {queries}"
+
+
+def discrepancies(history, required_sources=None):
+    """Replay incidents, retaining the participating sources across partial searches."""
+    required_sources = required_sources or {}
+    groups, active, incidents = defaultdict(dict), {}, []
+    for snap in history:
+        for key, updates in sorted(snap.readings.items()):
+            groups[key].update(updates)
+            readings = tuple(groups[key][name] for name in sorted(groups[key]))
+            state = assess(readings, snap.at, required_sources.get(key, ()))
+            issue = active.get(key)
+            if issue:
+                issue.latest = readings
+                if state == "確認済み":
+                    issue.closed = snap.at
+                    del active[key]
+            elif state == "出典間の相違":
+                issue = Discrepancy(key, snap.at, readings, readings)
+                active[key] = issue
+                incidents.append(issue)
+    return incidents
+
+
+def render(history, period="daily", end=None, next_only=False, required_sources=None):
     if not history or len({s.topic for s in history}) != 1:
         raise ValueError("provide snapshots of one topic")
     ordered = sorted(history, key=lambda s: s.at)
@@ -170,6 +220,7 @@ def render(history, period="daily", end=None, next_only=False):
     if not snapshots:
         raise ValueError("no history on or before requested date")
     latest = snapshots[-1]
+    required_sources = required_sources or {}
     sources, book, baseline = {}, defaultdict(dict), {}
     changes, coverage = [], []
     totals, last_changes = Counter(), {}
@@ -183,7 +234,7 @@ def render(history, period="daily", end=None, next_only=False):
         for key, updates in sorted(snap.readings.items()):
             book[key].update(updates)
             readings = [book[key][source] for source in sorted(book[key])]
-            assessment = assess(readings, snap.at)
+            assessment = assess(readings, snap.at, required_sources.get(key, ()))
             state = assessment
             old = baseline.get(key)
             previous_state = last_changes.get(key)
@@ -200,10 +251,15 @@ def render(history, period="daily", end=None, next_only=False):
                     details += f"（前回の{previous_state}を解消）"
                 changes.append(f"{stamp} · **{state}** · {md(key[0])}／{md(key[1])} — {details}")
 
-    plan, follow_changes = [], []
+    incidents = discrepancies(snapshots, required_sources)
+    open_keys = {issue.key for issue in incidents if not issue.closed}
+    plan = [issue.followup() for issue in incidents if not issue.closed]
+    follow_changes = []
     for key, group in sorted(book.items()):
+        if key in open_keys:
+            continue
         readings = [group[name] for name in sorted(group)]
-        state = assess(readings, latest.at)
+        state = assess(readings, latest.at, required_sources.get(key, ()))
         if state != "確認済み" or latest.at.date() < start:
             refs = " ／ ".join(r.show() for r in readings)
             label = state if latest.at.date() >= start else "対象期間は再確認なし"
@@ -237,6 +293,8 @@ def render(history, period="daily", end=None, next_only=False):
         summary += " " + "、".join(f"{label} {count} 件" for label, count in totals.items()) + "。"
     lines = header + [summary, "", "## 確認結果と前回差分", "", *line_list(changes),
                       "", "## 調べた範囲", "", *line_list(coverage), ""]
+    if incidents:
+        lines += ["## 相違の履歴", "", *line_list(issue.summary() for issue in incidents), ""]
     if sweep:
         lines += [f"Discovery Sweep（{sweep_snapshot.at:%Y-%m-%d %H:%M}） · `{sweep['decision']}`", ""]
     return "\n".join(lines + focus) + "\n"

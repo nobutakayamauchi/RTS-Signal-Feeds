@@ -1,0 +1,74 @@
+{
+  "schema": "rts.watch/v1",
+  "topic": "瀬戸市の介護夜勤・架空例",
+  "targets": [
+    {
+      "source": "施設公式",
+      "item": "架空A施設・夜勤A17",
+      "url": "https://example.invalid/facility/a17",
+      "query": "A17 介護夜勤 募集要項 報酬 駐車料金 交通費",
+      "fields": [
+        "市区町村",
+        "勤務区分",
+        "募集状況",
+        "確定報酬",
+        "駐車料金",
+        "交通費上限"
+      ]
+    },
+    {
+      "source": "求人票",
+      "item": "架空A施設・夜勤A17",
+      "url": "https://example.invalid/board/a17",
+      "query": "A17 介護夜勤 募集要項 報酬 駐車料金 交通費",
+      "fields": [
+        "交通費上限"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "field": "市区町村",
+      "unit": "",
+      "op": "eq",
+      "value": "瀬戸市",
+      "level": "required"
+    },
+    {
+      "field": "勤務区分",
+      "unit": "",
+      "op": "eq",
+      "value": "介護夜勤",
+      "level": "required"
+    },
+    {
+      "field": "募集状況",
+      "unit": "",
+      "op": "eq",
+      "value": "募集中",
+      "level": "required"
+    },
+    {
+      "field": "確定報酬",
+      "unit": "円/勤務",
+      "op": "gte",
+      "value": 25000,
+      "level": "required"
+    },
+    {
+      "field": "駐車料金",
+      "unit": "円/勤務",
+      "op": "eq",
+      "value": 0,
+      "level": "required"
+    },
+    {
+      "field": "確定報酬",
+      "unit": "円/勤務",
+      "op": "gte",
+      "value": 25000,
+      "level": "preferred",
+      "subtract": "駐車料金"
+    }
+  ]
+}

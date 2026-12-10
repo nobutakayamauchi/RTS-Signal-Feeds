@@ -6,7 +6,7 @@ RTS-Signal-Feeds remains a signal-intelligence skeleton for the RTS ecosystem. T
 
 ### Reporting scope decision · 2026-12-11
 
-The approved addition consumes snapshots and produces daily/weekly Markdown plus the next search plan. Codex and Claude Code call the same Python entry point. Evidence acquisition stays with external tools or the researcher. [Input format and usage](../README.md).
+Saved watches persist user criteria, target URLs and dated snapshots. Their local interface evaluates candidate eligibility and tracks disagreements through verified resolution. The report runner consumes snapshots and produces daily/weekly Markdown plus the next search plan. Codex and Claude Code call the same Python entry point. Evidence acquisition stays with external tools or the researcher. [Input format and usage](../README.md).
 
 It is not RTS core.
 It is not RTS-AGE.

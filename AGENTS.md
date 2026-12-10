@@ -7,7 +7,7 @@ This repository describes a signal-intelligence skeleton for candidate external 
 
 For an explicit reporting or differential research request, use the repository-local
 `signal-review` skill and the shared CLI documented in README.md. The local report
-runner and Discovery Sweep evaluator are the two supported executable review paths.
+runner, its saved-watch interface, and the Discovery Sweep evaluator support local evidence review.
 
 ## Load rule
 Do not include this repository in ordinary cross-repository implementation discovery.
