@@ -2,6 +2,12 @@
 
 Review externally gathered signals, turn dated evidence into daily and weekly reports, and carry open questions into the next search. The source registry, scorecards and routing templates describe how reviewed signals could be used within RTS.
 
+## Agensi buyer package
+
+Download the [v1.0.0 skill ZIP](distribution/agensi/rts-signal-feeds-agensi-v1.0.0.zip) for the job change watch. The [listing draft](distribution/agensi/rts-signal-feeds-listing.md) describes what a buyer receives. The [buyer test report](distribution/agensi/rts-signal-feeds-buyer-test.html) includes the four-check shift example and a public remote job example.
+
+To reproduce the ZIP from the packaged sources, run `python3 distribution/agensi/build.py /tmp/rts-signal-feeds-agensi-v1.0.0.zip` from the repository root.
+
 ## Save a watch and ask again
 
 In Codex or Claude Code, give the agent the two listing URLs and say:
