@@ -1,8 +1,12 @@
 # RTS-Signal-Feeds Status
 
-Status: FREEZE / SIGNAL-SKELETON + BOUNDED DISCOVERY EVALUATOR / REVIEW BEFORE USE
+Status: BOUNDED LOCAL REVIEW / EXTERNAL ACQUISITION
 
-RTS-Signal-Feeds remains a signal-intelligence skeleton for the RTS ecosystem. One narrowly bounded executable responsibility is allowed: the adapter-neutral Discovery Sweep evaluator used to validate current-landscape coverage, provenance, freshness, frontier follow-up, and evidence-bounded saturation before ULTIMATE LOOP superiority claims.
+RTS-Signal-Feeds remains a signal-intelligence skeleton for the RTS ecosystem. Two local operations are supported. Discovery Sweep validates current-landscape coverage, freshness and follow-up. Signal Report renders dated evidence and compares conditions across research passes.
+
+### Reporting scope decision · 2026-12-11
+
+The approved addition consumes snapshots and produces daily/weekly Markdown plus the next search plan. Codex and Claude Code call the same Python entry point. Evidence acquisition stays with external tools or the researcher. [Input format and usage](../README.md).
 
 It is not RTS core.
 It is not RTS-AGE.
@@ -13,7 +17,7 @@ It is not a source of truth.
 
 ## Current Position
 
-The repository stays frozen except for concrete signal-review work and bounded repair/regression of the Discovery Sweep evaluator.
+The repository stays frozen except for concrete signal-review work and these local evaluation and reporting paths.
 
 Actual acquisition remains external and replaceable: search engines, feeds, GitHub/package APIs, browser crawlers, official documentation search, human research, or AI-assisted research.
 
@@ -21,7 +25,7 @@ Allowed by default:
 - clarify signal boundaries and templates;
 - maintain source registry/scoring/routing metadata;
 - separate confirmed facts, assumptions, unverified material, and risks;
-- run or repair the bounded `scripts/discovery_sweep.py` evaluator;
+- run or repair the bounded `scripts/discovery_sweep.py` evaluator and `scripts/signal_report.py` reporter;
 - validate source-class coverage, evidence references, freshness, frontier follow-up, UNKNOWN resolution, and bounded saturation;
 - preserve historical signal/discovery evidence.
 
@@ -55,4 +59,4 @@ The repository is safely frozen when:
 
 ## Current Decision
 
-Keep RTS-Signal-Feeds frozen with the bounded Discovery Sweep evaluator as the only approved executable exception.
+Limit executable work to the Discovery Sweep evaluator and the offline signal report and comparison runner.
