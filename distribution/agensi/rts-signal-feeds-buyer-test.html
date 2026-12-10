@@ -1,0 +1,189 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signal Feeds｜購入者テスト</title><style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#152724;background:#f4f6f3;line-height:1.65}*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:28px 16px 48px}header,section{background:white;border:1px solid #d2ddd7;padding:20px;border-radius:12px;margin-bottom:16px}h1{font-size:clamp(1.55rem,5vw,2rem);line-height:1.28;margin:0 0 12px}h2{font-size:1.2rem;margin:0 0 10px}p{margin:.5rem 0}small{color:#425750}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #dce4df;text-align:left;padding:8px 4px;vertical-align:top}th{color:#395a50}a{color:#075d50}summary{color:#075d50;font-weight:640;cursor:pointer;padding:8px 0}code,pre{font-family:ui-monospace,monospace;font-size:.85rem;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#f3f6f5;padding:10px;border-radius:6px;max-height:65vh;overflow:auto}li{margin:.35rem 0}ul{padding-left:1.2rem}strong{color:#183f36}</style><main>
+<header><h1>RTS Signal Feeds<br>購入者テスト</h1><p>出品用ZIP v1.0.0 ／ 2026年12月11日（日本時間）</p><p><strong>元のリポジトリを置いていない環境で、条件の保存、再調査、候補の再判定、出典の食い違いの解消を再現できた。</strong></p></header>
+<section><h2>架空の夜勤を4回チェック</h2><p>希望は瀬戸市の介護夜勤。募集中・確定報酬25,000円以上・無料駐車場を必須に設定。4日分は同梱した架空データを順番に再生した。</p><table><thead><tr><th>確認</th><th>購入者に返った判断</th></tr></thead><tbody><tr><td>12/7</td><td><strong>候補。</strong>確定報酬25,000円、駐車料金0円。</td></tr><tr><td>12/8</td><td><strong>条件外。</strong>報酬上限は30,000円から32,000円へ。確定額は同じで駐車料金が500円になり、駐車代差引は24,500円。交通費上限は施設公式1,200円、求人票1,000円。</td></tr><tr><td>12/9</td><td><strong>要確認。</strong>駐車料金は未記載。求人票は取得不可のため、交通費の相違は未解消。</td></tr><tr><td>12/10</td><td><strong>候補に復帰。</strong>駐車無料を再確認。交通費上限は両出典が1,200円で一致し、解消日を記録。</td></tr></tbody></table>
+<details><summary>2回目に返った生の出力</summary><pre># 瀬戸市の介護夜勤・架空例 · 条件照合
+
+判定の基準時刻 2026-12-08 10:00 JST
+
+## 保存条件での応募判断
+
+- **条件外** · 架空A施設・夜勤A17
+
+### 架空A施設・夜勤A17 · 条件外
+
+- 必須 · 市区町村 = 瀬戸市 · **適合** · 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 必須 · 勤務区分 = 介護夜勤 · **適合** · 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 必須 · 募集状況 = 募集中 · **適合** · 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 必須 · 確定報酬 ≥ 25000円/勤務 · **適合** · 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 必須 · 駐車料金 = 0円/勤務 · **不適合** · 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 希望 · 確定報酬 − 駐車料金 ≥ 25000円/勤務 · **不適合** · 差引 24500円/勤務 · 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） ／ 控除 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+
+## 候補の推移
+
+- 2026-12-08 10:00 · **候補から外れた** · 架空A施設・夜勤A17 — 必須 · 駐車料金 = 0円/勤務（不適合） · 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · 応募条件の対象外 · 架空A施設・夜勤A17／報酬上限 · 30000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+
+
+# 瀬戸市の介護夜勤・架空例 · 日次レポート
+
+対象 2026-12-08 〜 2026-12-08（日本時間）／最終記録 2026-12-08 10:00
+
+期間内の調査 1 回、対象項目の記録 7 件。 出典間の相違 1 件、変化なし 4 件、改善 1 件、悪化 1 件。
+
+## 確認結果と前回差分
+
+- 2026-12-08 10:00 · **出典間の相違** · 架空A施設・夜勤A17／交通費上限 — 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／募集状況 — 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／勤務区分 — 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **改善** · 架空A施設・夜勤A17／報酬上限 — 30000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／市区町村 — 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／確定報酬 — 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **悪化** · 架空A施設・夜勤A17／駐車料金 — 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+
+## 調べた範囲
+
+- 2026-12-08 10:00 · [施設公式](&lt;https://example.invalid/facility/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-08 10:00 · [求人票](&lt;https://example.invalid/board/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+
+## 相違の履歴
+
+- **未解消** · 架空A施設・夜勤A17／交通費上限 · 2026-12-08 10:00 発見 · 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-08 10:00） · 直近の記録 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-08 10:00）
+
+## 次回の差分検索
+
+- 出典間の相違（2026-12-08 から未解消） · 「架空A施設・夜勤A17 交通費上限」を再照合 · [施設公式](&lt;https://example.invalid/facility/a17&gt;)「A17 介護夜勤 募集要項 報酬 駐車料金 交通費」 ／ [求人票](&lt;https://example.invalid/board/a17&gt;)「A17 介護夜勤 募集要項 報酬 駐車料金 交通費」
+- 変更後の条件を再確認 · 「架空A施設・夜勤A17 報酬上限」 — 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 変更後の条件を再確認 · 「架空A施設・夜勤A17 駐車料金」 — 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+</pre></details>
+<details><summary>4回をまとめた週次出力</summary><pre># 瀬戸市の介護夜勤・架空例 · 条件照合
+
+判定の基準時刻 2026-12-10 10:00 JST
+
+## 保存条件での応募判断
+
+- **候補** · 架空A施設・夜勤A17
+
+### 架空A施設・夜勤A17 · 候補
+
+- 必須 · 市区町村 = 瀬戸市 · **適合** · 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 必須 · 勤務区分 = 介護夜勤 · **適合** · 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 必須 · 募集状況 = 募集中 · **適合** · 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 必須 · 確定報酬 ≥ 25000円/勤務 · **適合** · 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 必須 · 駐車料金 = 0円/勤務 · **適合** · 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 希望 · 確定報酬 − 駐車料金 ≥ 25000円/勤務 · **適合** · 差引 25000円/勤務 · 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00） ／ 控除 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+
+## 候補の推移
+
+- 2026-12-07 10:00 · **初めて条件を満たした** · 架空A施設・夜勤A17
+- 2026-12-08 10:00 · **候補から外れた** · 架空A施設・夜勤A17 — 必須 · 駐車料金 = 0円/勤務（不適合） · 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · 応募条件の対象外 · 架空A施設・夜勤A17／報酬上限 · 30000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-09 10:00 · **要確認** · 架空A施設・夜勤A17 — 必須 · 駐車料金 = 0円/勤務（要確認） · 記載なし（未確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-10 10:00 · **候補に戻った** · 架空A施設・夜勤A17 — 必須 · 駐車料金 = 0円/勤務（適合） · 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 2026-12-10 10:00 · 応募条件の対象外 · 架空A施設・夜勤A17／交通費上限 · 1000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+
+
+# 瀬戸市の介護夜勤・架空例 · 週次レポート
+
+対象 2026-12-04 〜 2026-12-10（日本時間）／最終記録 2026-12-10 10:00
+
+期間内の調査 4 回、対象項目の記録 28 件。 初回確認 7 件、出典間の相違 1 件、変化なし 14 件、改善 3 件、悪化 1 件、未再確認の出典あり 1 件、要確認 1 件。
+
+## 確認結果と前回差分
+
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／交通費上限 — 1000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-07 10:00）
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／募集状況 — 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00）
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／勤務区分 — 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00）
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／報酬上限 — 30000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00）
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／市区町村 — 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00）
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／確定報酬 — 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00）
+- 2026-12-07 10:00 · **初回確認** · 架空A施設・夜勤A17／駐車料金 — 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00）
+- 2026-12-08 10:00 · **出典間の相違** · 架空A施設・夜勤A17／交通費上限 — 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／募集状況 — 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／勤務区分 — 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **改善** · 架空A施設・夜勤A17／報酬上限 — 30000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／市区町村 — 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **変化なし** · 架空A施設・夜勤A17／確定報酬 — 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-08 10:00 · **悪化** · 架空A施設・夜勤A17／駐車料金 — 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00）
+- 2026-12-09 10:00 · **未再確認の出典あり** · 架空A施設・夜勤A17／交通費上限 — 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-08 10:00）
+- 2026-12-09 10:00 · **変化なし** · 架空A施設・夜勤A17／募集状況 — 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-09 10:00 · **変化なし** · 架空A施設・夜勤A17／勤務区分 — 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-09 10:00 · **変化なし** · 架空A施設・夜勤A17／報酬上限 — 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-09 10:00 · **変化なし** · 架空A施設・夜勤A17／市区町村 — 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-09 10:00 · **変化なし** · 架空A施設・夜勤A17／確定報酬 — 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-09 10:00 · **要確認** · 架空A施設・夜勤A17／駐車料金 — 記載なし（未確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-09 10:00）
+- 2026-12-10 10:00 · **改善** · 架空A施設・夜勤A17／交通費上限 — 1000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-07 10:00） → 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00） ／ 1200円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-10 10:00）（前回の未再確認の出典ありを解消）
+- 2026-12-10 10:00 · **変化なし** · 架空A施設・夜勤A17／募集状況 — 募集中（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 2026-12-10 10:00 · **変化なし** · 架空A施設・夜勤A17／勤務区分 — 介護夜勤（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 2026-12-10 10:00 · **変化なし** · 架空A施設・夜勤A17／報酬上限 — 32000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 2026-12-10 10:00 · **変化なし** · 架空A施設・夜勤A17／市区町村 — 瀬戸市（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 2026-12-10 10:00 · **変化なし** · 架空A施設・夜勤A17／確定報酬 — 25000円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+- 2026-12-10 10:00 · **改善** · 架空A施設・夜勤A17／駐車料金 — 500円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） → 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）（前回の要確認を解消）
+
+## 調べた範囲
+
+- 2026-12-07 10:00 · [施設公式](&lt;https://example.invalid/facility/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-07 10:00 · [求人票](&lt;https://example.invalid/board/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-08 10:00 · [施設公式](&lt;https://example.invalid/facility/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-08 10:00 · [求人票](&lt;https://example.invalid/board/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-09 10:00 · [施設公式](&lt;https://example.invalid/facility/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-09 10:00 · [求人票](&lt;https://example.invalid/board/a17&gt;) · 取得不可 · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-10 10:00 · [施設公式](&lt;https://example.invalid/facility/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+- 2026-12-10 10:00 · [求人票](&lt;https://example.invalid/board/a17&gt;) · 確認済み · A17 介護夜勤 募集要項 報酬 駐車料金 交通費
+
+## 相違の履歴
+
+- **解消** · 架空A施設・夜勤A17／交通費上限 · 2026-12-08 10:00 発見 · 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-08 10:00） ／ 1000円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-08 10:00） → 2026-12-10 10:00 全出典で一致 · 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00） ／ 1200円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-10 10:00）
+
+## 次回の差分検索
+
+- 変更後の条件を再確認 · 「架空A施設・夜勤A17 交通費上限」 — 1200円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00） ／ 1200円/勤務（出典で確認、[求人票](&lt;https://example.invalid/board/a17&gt;)、2026-12-10 10:00）
+- 変更後の条件を再確認 · 「架空A施設・夜勤A17 駐車料金」 — 0円/勤務（出典で確認、[施設公式](&lt;https://example.invalid/facility/a17&gt;)、2026-12-10 10:00）
+</pre></details></section>
+<section><h2>公開求人で初回と再調査を試す</h2><p>検証対象はWikimedia FoundationのProgram Delivery Coordinator（契約）、求人番号8367429。想定した購入者は「リモート必須、米国東部の営業時間に合わせることはできない」と指定した。</p><p><strong>初回は要確認。</strong>一覧にリモートの記載があり、勤務時間は詳細を調べるまで保留にした。</p><p><strong>詳細確認後は条件外。</strong>同じ調査名で対象を呼び戻した。詳細ページで米国東部の営業時間に勤務できることが要件だと確認した。判定が変わった理由は追加の根拠で、採用側が条件を変更したという意味ではない。</p><p>2ページは同じ採用チャネル。判定はこの2条件に限った。確認は12月11日05:43 JSTの2回。<a href="https://job-boards.greenhouse.io/wikimedia">求人一覧</a> ／ <a href="https://job-boards.greenhouse.io/wikimedia/jobs/8367429">詳細ページ</a></p>
+<details><summary>公開求人の再調査で返った出力</summary><pre># Remote contract compatibility · 条件照合
+
+判定の基準時刻 2026-12-11 05:43 JST
+
+## 保存条件での応募判断
+
+- **条件外** · WMF 8367429
+
+### WMF 8367429 · 条件外
+
+- 必須 · Work mode = Remote · **適合** · Remote（出典で確認、[Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;)、2026-12-11 05:43） ／ Remote（出典で確認、[Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)、2026-12-11 05:43）
+- 必須 · Eastern hours required = No · **不適合** · Yes（出典で確認、[Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)、2026-12-11 05:43）
+
+## 候補の推移
+
+- 2026-12-11 05:43 · **要確認** · WMF 8367429 — 必須 · Work mode = Remote（要確認） · Remote（出典で確認、[Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;)、2026-12-11 05:43） ／ [Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;) に記録なし ／ 必須 · Eastern hours required = No（要確認） · [Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;) に記録なし
+- 2026-12-11 05:43 · **条件外** · WMF 8367429 — 必須 · Work mode = Remote（適合） · Remote（出典で確認、[Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;)、2026-12-11 05:43） ／ Remote（出典で確認、[Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)、2026-12-11 05:43） ／ 必須 · Eastern hours required = No（不適合） · Yes（出典で確認、[Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)、2026-12-11 05:43）
+
+
+# Remote contract compatibility · 日次レポート
+
+対象 2026-12-11 〜 2026-12-11（日本時間）／最終記録 2026-12-11 05:43
+
+期間内の調査 2 回、対象項目の記録 3 件。 未再確認の出典あり 1 件、初回確認 2 件。
+
+## 確認結果と前回差分
+
+- 2026-12-11 05:43 · **未再確認の出典あり** · WMF 8367429／Work mode — Remote（出典で確認、[Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;)、2026-12-11 05:43）
+- 2026-12-11 05:43 · **初回確認** · WMF 8367429／Eastern hours required — Yes（出典で確認、[Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)、2026-12-11 05:43）
+- 2026-12-11 05:43 · **初回確認** · WMF 8367429／Work mode — Remote（出典で確認、[Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;)、2026-12-11 05:43） ／ Remote（出典で確認、[Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)、2026-12-11 05:43）（前回の未再確認の出典ありを解消）
+
+## 調べた範囲
+
+- 2026-12-11 05:43 · [Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;) · 確認済み · Program Delivery Coordinator \(Contract\)
+- 2026-12-11 05:43 · [Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;) · 未調査 · Program Delivery Coordinator \(Contract\) hours
+- 2026-12-11 05:43 · [Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;) · 確認済み · Program Delivery Coordinator \(Contract\)
+- 2026-12-11 05:43 · [Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;) · 確認済み · Program Delivery Coordinator \(Contract\) hours
+
+## 次回の差分検索
+
+- 定点確認 · [Current openings](&lt;https://job-boards.greenhouse.io/wikimedia&gt;)で「Program Delivery Coordinator \(Contract\)」の更新を確認
+- 定点確認 · [Full posting](&lt;https://job-boards.greenhouse.io/wikimedia/jobs/8367429&gt;)で「Program Delivery Coordinator \(Contract\) hours」の更新を確認
+</pre></details></section>
+<section><h2>何を検証したか</h2><p>ZIPから毎回1本だけを新しい一時フォルダに取り出し、独立したPython 3.12プロセスで実行。サイトの調査と入力の整理はエージェント側、計算と履歴の保存はZIP内のスクリプトが担当した。次の呼び出しで引き継いだのは購入者用のSQLiteデータ。</p><p>パッケージ検査 19 件成功。元リポジトリの回帰テスト35件も成功。架空例の週次結果は、空行を除きマージ済みの出力と一致した。</p><p>実購入、Agensiの本番配信・審査、両製品のAgensi接続からの操作、iPhone実機は未検証。ローカル実行対応のCodexやClaude Codeを想定。Python 3.10以上と、次回も参照できる保存先が必要。</p>
+<details><summary>パッケージ検査と内訳</summary><ol><li>ZIP contains one root manifest and its four support files</li><li>Archive CRC and text-only packaging</li><li>Scripts individually fit within 20,000 bytes</li><li>All imports are stdlib; scripts compile separately</li><li>All named package paths resolve</li><li>New buyer can list an empty workspace</li><li>First check qualifies on guaranteed pay and free parking</li><li>Separate invocation resumes both source URLs</li><li>Second pass excludes on parking and preserves guaranteed pay</li><li>Both conflicting allowances are attributed</li><li>A blocked source remains unresolved and yields a follow-up</li><li>Job requalifies; only verified agreement closes issue</li><li>As-of replay excludes future records</li><li>Demo retry does not duplicate research passes</li><li>Both combined reports match merged four-pass output (blank lines normalized)</li><li>Real save/record path works from the buyer reference without demo mode</li><li>A different reading at the same timestamp cannot overwrite prior evidence</li><li>A mismatched source URL is rejected</li><li>Concurrent retries retain one pass per timestamp</li></ol><ul><li><code>SKILL.md</code> · 5,888 B</li><li><code>references/input.md</code> · 3,289 B</li><li><code>scripts/changes.py</code> · 15,435 B</li><li><code>scripts/fit.py</code> · 16,344 B</li><li><code>scripts/watch.py</code> · 15,558 B</li></ul><p>SHA-256 <code>626098a26fdb556c9723eaceef5727c32a16c66d8cc5f1efce38a4b28e9ac88e</code></p></details>
+<p><a href="https://www.agensi.io/docs/packaging">Agensiのパッケージ仕様</a> ／ <a href="https://www.agensi.io/docs/how-agents-load-skills">購入後の実行方法</a></p></section></main></html>
