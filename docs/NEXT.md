@@ -1,6 +1,6 @@
 # RTS-Signal-Feeds Next Actions
 
-The next goal is freeze review, not expansion.
+For the active local report and comparison workflow, see [the README](../README.md). The checklist below covers the remaining signal registry and routing skeleton.
 
 ## Next Tasks
 

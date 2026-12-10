@@ -1,0 +1,19 @@
+{
+  "schema": "rts.signal-review/v1",
+  "topic": "瀬戸市の介護夜勤・架空例",
+  "checked_at": "2026-12-08T10:00:00+09:00",
+  "searches": [
+    {"source": "施設公式", "url": "https://example.invalid/facility/a17", "query": "A17 介護夜勤 募集要項 報酬 駐車料金 交通費", "status": "checked"},
+    {"source": "求人票", "url": "https://example.invalid/board/a17", "query": "A17 介護夜勤 募集要項 報酬 駐車料金 交通費", "status": "checked"}
+  ],
+  "observations": [
+    {"item": "架空A施設・夜勤A17", "field": "市区町村", "source": "施設公式", "value": "瀬戸市", "unit": "", "better": "neutral", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "勤務区分", "source": "施設公式", "value": "介護夜勤", "unit": "", "better": "neutral", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "募集状況", "source": "施設公式", "value": "募集中", "unit": "", "better": "neutral", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "確定報酬", "source": "施設公式", "value": 25000, "unit": "円/勤務", "better": "higher", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "報酬上限", "source": "施設公式", "value": 32000, "unit": "円/勤務", "better": "higher", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "駐車料金", "source": "施設公式", "value": 500, "unit": "円/勤務", "better": "lower", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "交通費上限", "source": "施設公式", "value": 1200, "unit": "円/勤務", "better": "higher", "certainty": "verified"},
+    {"item": "架空A施設・夜勤A17", "field": "交通費上限", "source": "求人票", "value": 1000, "unit": "円/勤務", "better": "higher", "certainty": "verified"}
+  ]
+}

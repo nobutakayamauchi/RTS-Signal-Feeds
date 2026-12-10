@@ -6,7 +6,7 @@ It registers external information sources, classifies incoming signals, and prod
 ## What this repository does
 - Maintains a source/feed registry for candidate external signals.
 - Defines category taxonomy for signal classification.
-- Provides templates for signal records and digest summaries.
+- Provides templates for signal records, and a local Markdown report and comparison command for dated evidence. See [the README](../../README.md).
 - Defines governance and routing policy for handoff to downstream systems.
 
 ## What this repository does NOT do (in this skeleton)
