@@ -20,6 +20,7 @@ Open it only when the task explicitly concerns:
 External signals are candidate inputs, not truth. Do not load feed artifacts merely because another repository mentions external discovery.
 
 ## Hard boundaries
+- Keep Agensi distribution and remote script execution on hold, including demos and resumed tasks. Do not run fetched code. Follow the [review-only package boundary](README.md#agensi-buyer-package).
 - Do not add executable ingestion/scraping by default.
 - Do not add API keys, credentials, private links, SNS publishing, or automatic live routing.
 - Do not treat this repository as RTS core, RTS-AGE, or canonical project truth.

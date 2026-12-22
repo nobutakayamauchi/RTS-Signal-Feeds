@@ -1,5 +1,6 @@
 """Exercise the files that a buyer receives, one isolated script at a time."""
 
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -37,6 +38,17 @@ class AgensiPackageTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
+
+    def test_remote_execution_stays_on_hold(self):
+        entry = self.archive.read("SKILL.md")
+        self.assertEqual(entry, (RELEASE / "package" / "SKILL.md").read_bytes())
+        guide = entry.decode("utf-8")
+        self.assertIn("Remote script execution is on hold", guide)
+        self.assertIn("separately approved SHA-256 digest", guide)
+        self.assertIn("Stop without running code or writing data", guide)
+        self.assertNotRegex(guide, r"(?i)get_skill|fetch scripts/|python3 TEMP|run the delivered text")
+        fingerprint = hashlib.sha256(ZIP.read_bytes()).hexdigest()
+        self.assertIn(f"Local review draft: `{fingerprint}`", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_rebuild_matches_seller_zip(self):
         output = Path(self.workspace.name) / "rebuilt.zip"
