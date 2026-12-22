@@ -4,9 +4,14 @@ Review externally gathered signals, turn dated evidence into daily and weekly re
 
 ## Agensi buyer package
 
-Download the [v1.0.0 skill ZIP](distribution/agensi/rts-signal-feeds-agensi-v1.0.0.zip) for the job change watch. The [listing draft](distribution/agensi/rts-signal-feeds-listing.md) describes what a buyer receives. The [buyer test report](distribution/agensi/rts-signal-feeds-buyer-test.html) includes the four-check shift example and a public remote job example.
+**Distribution and remote execution are on hold.** Do not use an earlier download or run scripts fetched through Agensi. The repository's local watch workflow below is unchanged.
 
-To reproduce the ZIP from the packaged sources, run `python3 distribution/agensi/build.py /tmp/rts-signal-feeds-agensi-v1.0.0.zip` from the repository root.
+The staged v1.0.0 ZIP is a review fixture. Its instructions now require a separately verified, read-only local copy and explicit permission. Stop if the host cannot enforce those conditions. The name alone cannot identify a copy. The following SHA-256 values identify the change for review and grant no execution authority.
+
+- Earlier draft, withdrawn: `626098a26fdb556c9723eaceef5727c32a16c66d8cc5f1efce38a4b28e9ac88e`
+- Local review draft: `d2581d7bbcde1a93744b589d14af4d5bca0c079cb7a21c2d21249c66ad36d2bb`
+
+The [listing draft](distribution/agensi/rts-signal-feeds-listing.md) and [buyer test report](distribution/agensi/rts-signal-feeds-buyer-test.html) describe the earlier draft. Do not submit either draft. To reproduce the local review archive, run `python3 -I -S -B distribution/agensi/build.py /tmp/review.zip` from the repository root.
 
 ## Save a watch and ask again
 
