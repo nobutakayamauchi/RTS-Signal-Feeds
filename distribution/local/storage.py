@@ -115,7 +115,7 @@ def _copy(source, target):
         out.write(data)
 
 
-def transact(root: Path, demo: bool, action: str, invoke, *, before_publish=None) -> str:
+def transact(root: Path, demo: bool, action: str, invoke, *, publish_guard=None) -> str:
     """Invoke only against a private copy. Publish successful writes by rename."""
     _require(type(demo) is bool and action in WRITES | READS)
     if action in WRITES:
@@ -154,10 +154,15 @@ def transact(root: Path, demo: bool, action: str, invoke, *, before_publish=None
             with stage.open("rb") as data:
                 os.fsync(data.fileno())
             _require(owner == _directory(folder) and before == _identity(live))
-            if before_publish is not None:
-                before_publish(stage)
-            os.replace(stage, NAME, dst_dir_fd=fd)
-            os.fsync(fd)
+            def publish():
+                os.replace(stage, NAME, dst_dir_fd=fd)
+                os.fsync(fd)
+
+            if publish_guard is None:
+                publish()
+            else:
+                # The authority owns the final check AND the actual publication.
+                publish_guard(stage, publish)
             return result
     except (OSError, sqlite3.Error, UnicodeError, RuntimeError) as error:
         raise ValueError("local watch storage unavailable") from error

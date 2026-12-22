@@ -207,17 +207,27 @@ def execute(host, archive, request, ticket, signature):
         return isolation.run(members[script], argv, request.payload, path.parent,
                              request.action in storage.WRITES)
 
-    def before_publish(stage):
-        # Persist the expected snapshot before replacing the file. If power fails
-        # between these steps, automatic resume must fail closed, not trust old data.
+    def publish_guard(stage, publish):
+        # Keep BEGIN IMMEDIATE through rename AND directory fsync. Stop, release
+        # renewal and permit/release revocation use the same ledger transaction.
+        # A completed stop cannot be followed by a previously pending publication.
+        failure = None
         with host.transaction() as db:
             current, _ = _envelope(host, db, *args)
             require(current == ticket)
             db.execute("UPDATE snapshots SET content=? WHERE demo=?",
                        (digest(stage.read_bytes()), request.demo))
+            try:
+                publish()
+            except OSError as error:
+                # Preserve the expected snapshot on an ordinary I/O failure:
+                # an ambiguous rename must require explicit reconciliation.
+                failure = error
+        if failure is not None:
+            raise failure
 
     output = storage.transact(host.workspace, request.demo, request.action, invoke,
-                              before_publish=before_publish)
+                              publish_guard=publish_guard)
     with host.transaction() as db:
         updated = db.execute("UPDATE spent SET state='DONE', trace=? WHERE id=? AND state='UNKNOWN'",
                              (token["id"], token["id"]))
