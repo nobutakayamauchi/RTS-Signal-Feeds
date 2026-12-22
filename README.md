@@ -13,6 +13,12 @@ The staged v1.0.0 ZIP is a review fixture. Its instructions now require a separa
 
 The [listing draft](distribution/agensi/rts-signal-feeds-listing.md) and [buyer test report](distribution/agensi/rts-signal-feeds-buyer-test.html) describe the earlier draft. Do not submit either draft. To reproduce the local review archive, run `python3 -I -S -B distribution/agensi/build.py /tmp/review.zip` from the repository root.
 
+## Signed local review candidate
+
+**Internal testing only. Distribution, remote execution and Agensi submission remain on hold.** The [signed local host](distribution/local/README.md) builds a separate five-file candidate from pinned sources. The host checks two independent review signatures, a publisher signature and a fresh owner approval for each operation. It requires a protected Linux environment. There is no public download, production key or purchase flow.
+
+[Reproduce the isolated tests](distribution/local/README.md#verification) with the pinned ai-foundation files. The repository CLI below remains a separate workflow. Never use it to bypass a refused operation or to access a managed database.
+
 ## Save a watch and ask again
 
 In Codex or Claude Code, give the agent the two listing URLs and say:
