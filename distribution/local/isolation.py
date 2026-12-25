@@ -60,7 +60,43 @@ runpy.run_path("/product.py", run_name="__main__")
 """
 
 
+def _libpython(executable: Path) -> Path | None:
+    """Locate the file that supplies Py_Initialize in this CPython process."""
+    # Py_ENABLE_SHARED can be true even when python3 links Python statically.
+    try:
+        import ctypes
+        address = ctypes.cast(ctypes.pythonapi.Py_Initialize, ctypes.c_void_p).value
+    except (ImportError, AttributeError):
+        raise ValueError("cannot identify the Python runtime") from None
+    version = f"{sys.version_info.major}.{sys.version_info.minor}{sys.abiflags}"
+    with open("/proc/self/maps", "rb") as maps:
+        for line in maps:
+            bounds, mode, _, device, inode, *paths = line.split(maxsplit=5)
+            start, end = (int(part, 16) for part in bounds.split(b"-"))
+            if not start <= address < end:
+                continue
+            if b"x" not in mode or not paths:
+                break
+            path = Path(os.fsdecode(paths[0].rstrip(b"\n")))
+            if not path.is_absolute():
+                break
+            info = path.lstat()
+            dev = os.makedev(*(int(part, 16) for part in device.split(b":")))
+            if (not stat.S_ISREG(info.st_mode)
+                    or (info.st_dev, info.st_ino) != (dev, int(inode))):
+                break
+            if os.path.samestat(info, executable.stat()):
+                return None
+            if path.name in (f"libpython{version}.so.1.0", f"libpython{version}.so"):
+                return path
+            break
+    raise ValueError("unsupported Python runtime mapping")
+
+
 def _runtime():
+    if (sys.platform != "linux" or sys.implementation.name != "cpython"
+            or not hasattr(os, "memfd_create")):
+        raise ValueError("unsupported local runtime")
     arch = os.uname().machine
     loader = {"x86_64": "/lib64/ld-linux-x86-64.so.2",
               "aarch64": "/lib/ld-linux-aarch64.so.1"}.get(arch)
@@ -69,9 +105,15 @@ def _runtime():
     stdlib = Path(os.__file__).parent
     lib = f"/lib/{arch}-linux-gnu/"
     std = f"/runtime/lib/python{sys.version_info.major}.{sys.version_info.minor}"
+    executable = Path(sys.executable).resolve(strict=True)
     args = ["--ro-bind", loader, loader,
-            "--ro-bind", str(Path(sys.executable).resolve(strict=True)), "/runtime/bin/python3",
+            "--ro-bind", str(executable), "/runtime/bin/python3",
             "--ro-bind", str(stdlib), std]
+    shared = _libpython(executable)
+    if shared is not None:
+        # The host RUNPATH need not exist inside bwrap. Use the loader's
+        # multiarch search directory without mounting the host's library tree.
+        args += ["--ro-bind", str(shared), lib + shared.name]
     for extra in ("site-packages", "dist-packages"):
         if (stdlib / extra).is_dir():
             args += ["--tmpfs", f"{std}/{extra}", "--remount-ro", f"{std}/{extra}"]
@@ -98,10 +140,32 @@ def _stage(fd, name):
             raise ValueError("unexpected stage entry")
 
 
+# This fixed probe takes no customer input, archive bytes or managed DB.
+# Exercise the same seccomp bootstrap, imports and fd bind as the real command.
+_PROBE = b"""
+import argparse, dataclasses, datetime, decimal, pathlib, sqlite3, sys, urllib.parse
+db = sqlite3.connect(sys.argv[1])
+db.execute("CREATE TABLE probe(value INTEGER)")
+db.commit()
+db.close()
+print("ready")
+"""
+
+
+def preflight(*, write: bool) -> None:
+    """Probe only a fresh disposable directory, before claiming a permit."""
+    if type(write) is not bool:
+        raise ValueError("invalid probe mode")
+    with tempfile.TemporaryDirectory() as folder:
+        header = b'["/state/probe.sqlite3"]\n' if write else b'[":memory:"]\n'
+        if _launch(_PROBE, header, Path(folder).resolve(strict=True),
+                   "probe.sqlite3", write) != "ready\n":
+            raise ValueError("unsupported isolated runtime")
+
+
 def run(script: bytes, args: list[str], payload: bytes, db_dir: Path, write: bool) -> str:
     """Run approved bytes once. On any failure discard the entire staging DB."""
-    if (sys.platform != "linux" or not hasattr(os, "memfd_create")
-            or type(write) is not bool or type(script) is not bytes
+    if (type(write) is not bool or type(script) is not bytes
             or not 0 < len(script) <= 256 << 10 or type(payload) is not bytes
             or len(payload) > _LIMIT or args.count("--db") != 1):
         raise ValueError("unsupported sandbox request")
@@ -117,12 +181,17 @@ def run(script: bytes, args: list[str], payload: bytes, db_dir: Path, write: boo
     header = json.dumps(argv, ensure_ascii=True).encode("ascii") + b"\n"
     if len(header) > 8192:
         raise ValueError("operation too large")
+    return _launch(script, header + payload, db_dir, db.name, write)
+
+
+def _launch(script, stdin, db_dir, name, write):
     try:
+        runtime = _runtime()
         if db_dir.resolve(strict=True) != db_dir:
             raise ValueError("stage must not use links")
         fd = os.open(db_dir, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
         try:
-            _stage(fd, db.name)
+            _stage(fd, name)
             with os.fdopen(os.memfd_create("approved-source"), "wb") as source, \
                     tempfile.TemporaryFile() as output:
                 source.write(script)
@@ -130,15 +199,15 @@ def run(script: bytes, args: list[str], payload: bytes, db_dir: Path, write: boo
                 cmd = [_BWRAP, "--unshare-user", "--unshare-pid", "--unshare-ipc",
                        "--unshare-uts", "--disable-userns", "--new-session",
                        "--die-with-parent", "--cap-drop", "ALL", "--clearenv",
-                       *_runtime(), "--ro-bind-data", str(source.fileno()), "/product.py",
+                       *runtime, "--ro-bind-data", str(source.fileno()), "/product.py",
                        "--bind-fd" if write else "--ro-bind-fd", str(fd), "/state",
                        "--remount-ro", "/", "--chdir", "/", "--",
                        "/runtime/bin/python3", "-I", "-B", "-S", "-X", "utf8",
                        "-c", _BOOTSTRAP]
-                subprocess.run(cmd, input=header + payload, stdout=output, stderr=subprocess.DEVNULL,
+                subprocess.run(cmd, input=stdin, stdout=output, stderr=subprocess.DEVNULL,
                                env={}, cwd="/", pass_fds=(fd, source.fileno()),
                                timeout=10, check=True)
-                _stage(fd, db.name)
+                _stage(fd, name)
                 output.seek(0)
                 data = output.read(_LIMIT + 1)
                 if len(data) > _LIMIT:

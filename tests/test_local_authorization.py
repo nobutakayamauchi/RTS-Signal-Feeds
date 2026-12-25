@@ -137,7 +137,15 @@ class AuthorizationTests(LocalCase):
         req = self.request("demo")
         signed = self.signed(req)
         changed = dict(self.files, **{"scripts/fit.py": b"changed"})
-        with patch.object(bundle, "sources", side_effect=[self.files, changed]):
+        original = storage.transact
+
+        def after_claim(*args, **kwargs):
+            # Tie the change to the committed claim, not the number of checks.
+            self.assertEqual(self.state(req), "UNKNOWN")
+            with patch.object(bundle, "sources", return_value=changed):
+                return original(*args, **kwargs)
+
+        with patch.object(storage, "transact", side_effect=after_claim):
             self.refused(req, signed)
         self.assertEqual(self.state(req), "UNKNOWN")
         self.refused(req, signed)

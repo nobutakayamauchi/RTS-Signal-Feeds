@@ -29,6 +29,34 @@ PYTHONPATH=/private/review-deps python3 -B -m unittest discover -s tests -v
 テストは一時鍵、架空データ、専用の一時領域を使う。旧 ZIP はバイト列と文面の確認に限定する。
 検証例の鍵作成・自動署名はテスト専用。購入者向けの承認フローには転用しない。
 
+### Python と隔離環境の事前検査
+
+ホストの CPython で `Py_Initialize` を提供するファイルを `ctypes` と `/proc/self/maps` で特定し、デバイス番号・inode を照合する。実行ファイルに組み込まれた場合は追加なし。共有版は実行中の版・ABI と一致する `libpythonX.Y[ABI].so.1.0` または `.so` の 1 ファイルだけを、隔離内の `/lib/<arch>-linux-gnu/` に読み取り専用で追加する。ホストのライブラリディレクトリや `LD_LIBRARY_PATH` は渡さない。対応外の依存や不明な配置では拒否する。
+
+対象ホストごとに、実際の実行ユーザー・Python・権限で、信頼済みのリポジトリ直下から次を行う。鍵や実行許可、既存 DB は不要。ホスト側では `/proc/self/maps` の読取が必要。隔離内には渡さない。
+
+```sh
+/usr/bin/bwrap --help | grep -E -- '--(ro-)?bind-fd|--disable-userns'
+python3 -ISB - <<'PY'
+import os, sys
+sys.path.insert(0, os.getcwd())
+from distribution.local import isolation
+for write in (False, True):
+    isolation.preflight(write=write)
+    print("write OK" if write else "read OK")
+PY
+```
+
+読み書きの両方が成功してから、上の全試験を一時鍵で行う。失敗時は fd バインド、ユーザー名前空間と AppArmor の許可、libseccomp、Python の依存を確認する。隔離の解除やパス指定への切替は行わない。事前検査は実機での全試験を代替しない。
+
+#### 共有ライブラリの回帰試験
+
+[元の指摘](https://github.com/nobutakayamauchi/RTS-Signal-Feeds/pull/10#discussion_r5019002265)では、共有版 CPython が起動する前に停止し、許可だけが消費された。再検証では、ホストで起動することに加えて、同じ隔離条件で次の結果を確認する。
+
+- 実行ファイルの `readelf -d` に libpython の `NEEDED` があり、ホスト固有の絶対 RUNPATH を持つ環境で、[起動と許可の試験](../../tests/test_local_runtime.py)を実行する。配置を外した時も検索外に置いた時も、読込エラーで終了値127、製品起動0回、消費0件。配置を戻すと同じ試験用許可で1回だけ成功し、再送を拒否する。
+- 直接依存しない環境では、libpython の追加配置なしで成功することを確認する。片方だけの合格から、もう片方の動作を推定しない。消費後の `UNKNOWN` は復旧後も自動再送しない。
+- Linux x86_64 で CPython 3.12.16 の共有版テスト用ランチャーと直接依存しない 3.12.16 / 3.13.5 で確認。aarch64 はマウント先の組み立てのみを検査し、実機の動作は未確認。
+
 ## ホストの組み込み手順
 
 1. 管理者が既存の非公開フォルダの下に、台帳用ディレクトリ、作業用ディレクトリとその下の `buyer`、`demo` を別々に作る。いずれも 0700、絶対パス、リンクなし。台帳は作業領域外に置く。初回だけ `release.provision(ledger)` でドメイン ID を作り保護する。消失時は自動再作成しない。
@@ -37,7 +65,8 @@ PYTHONPATH=/private/review-deps python3 -B -m unittest discover -s tests -v
 4. 検査者と独立承認者が各自の信頼できるコピーで `release.propose(archive, commit, inspector=..., approver=..., issued=..., expires=..., approval=..., revoked=...)` を再現する。出力は manifest と policy。確認対象は取得元、40 桁コミット、版、各ファイルの内容・モード、ZIP 全体、操作、期限、失効一覧。時刻は Unix 秒の整数。審査の有効期間は最長 24 時間。
 5. 両者は `release.review(manifest, policy, now)` の結果に対し、各自の `skill_gate.message(role, decision)` を署名する。receipts は inspector、approver の順に role と signature（小文字 16 進）を持つ 2 件。発行者が別途 `release.publishing_input(manifest, policy, receipts, now)` に署名する。管理者の `host.activate(archive, commit, policy, receipts, signature)` は 64 バイトの発行署名を検証してローカル台帳に登録するだけで、外部公開は行わない。
 6. `runner.Request(job, trial, action, ...)` を作成し、`runner.prepare(host, archive, request)` が返す ticket を信頼済み画面で扱う。`runner.confirmation(ticket)` と元の入力を人が確認し、許可した場合だけ所有者がその ticket のバイト列に署名する。許可の既定値は 60 秒、最大 300 秒、1 起動、課金・外部送信・自動再試行なし。変更、再開、引継ぎの都度、再承認する。
-7. `runner.execute(host, archive, request, ticket, signature)` に 64 バイトの所有者署名を渡す。使用済み記録の確定後、DB のロック取得時にも照合する。認可したバイト列だけを読み取り専用で渡す。実行環境は通信ソケット、子プロセス、追加プログラムの実行を禁止する。求人本文・出力は信頼しない文字データとして表示し、命令として扱わない。
+7. `runner.execute(host, archive, request, ticket, signature)` に 64 バイトの所有者署名を渡す。認可後、台帳のロックを解放して固定の検査コードを隔離実行する。製品・入力・管理 DB は渡さず、同じ起動手順・seccomp・読取／書込モードで SQLite を確認する。読取時はメモリ、書込時は専用の一時 DB を使う。検査は毎回 1 回、上限 10 秒。失敗時は許可を消費せず、製品を起動しない。
+8. 検査後に停止・失効・署名・期限・既使用を台帳の排他区間で再確認し、使用済み記録の確定後、DB のロック取得時にも照合する。製品の起動は最大 1 回。検査後の環境変化や中断で消費後に失敗すれば従来どおり UNKNOWN のまま保留する。自動再試行は行わない。認可したバイト列だけを読み取り専用で渡す。実行環境は通信ソケット、子プロセス、追加プログラムの実行を禁止する。求人本文・出力は信頼しない文字データとして表示し、命令として扱わない。
 
 | 要求 | 条件 |
 | --- | --- |
@@ -64,6 +93,7 @@ PYTHONPATH=/private/review-deps python3 -B -m unittest discover -s tests -v
 | B01〜19 | tests/test_local_buyers.py。ファイル・入力例、候補→条件外→要確認→候補、出典相違、過去日、同時再送 |
 | S01〜09 | tests/test_local_authorization.py。正常対照、鍵や役割、改変、別版、期限・失効・再使用、8 件の同時消費。リポジトリ外の旧 ZIP は含めない |
 | S10〜14 | 読取専用、保存先、入力、表示、秘密の隔離。tests/test_local_isolation.py で実際の隔離機構も確認 |
+| 起動前の検査 | tests/test_local_runtime.py。実行形式、ライブラリの配置、検査中の停止・失効・期限切れ、許可消費前の拒否と正常対照 |
 | S15〜18 | tests/test_local_storage.py と認可試験で中断、容量不足、排他、復元、迂回拒否、停止と上位版への模擬切替 |
 | G01〜06 / V01〜04 | Agensi 審査・配信の確認は保留。別版の追加機能は移植範囲外 |
 

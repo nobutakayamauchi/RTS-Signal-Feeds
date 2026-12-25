@@ -178,15 +178,28 @@ def execute(host, archive, request, ticket, signature):
     try:
         token = parse(ticket)
         args = (archive, request, token["id"], token["issued"], token["expires"])
-        with host.transaction() as db:
+
+        def eligible(db):
             expected, _ = _envelope(host, db, *args)
             require(ticket == expected)
             verify(host.owner, signature, ticket)
-            require(not db.execute("SELECT 1 FROM spent WHERE project=? AND job=? AND state!='DONE'",
-                                   (PROJECT, request.job)).fetchone())
+            require(not db.execute(
+                "SELECT 1 FROM spent WHERE id=? OR "
+                "(project=? AND job=? AND (trial=? OR state!='DONE'))",
+                (token["id"], PROJECT, request.job, request.trial)).fetchone())
+
+        # Don't start a probe for an invalid request or block stop/revocation
+        # while it runs. Recheck the full authorization atomically with INSERT.
+        with host.transaction() as db:
+            eligible(db)
+        isolation.preflight(write=request.action in storage.WRITES)
+        with host.transaction() as db:
+            eligible(db)
+            claimed = int(time.time())
+            require(token["issued"] <= claimed < token["expires"])
             db.execute("INSERT INTO spent VALUES(?,?,?,?,?,?,?,'UNKNOWN',NULL)",
                        (token["id"], PROJECT, request.job, request.trial, request.action,
-                        digest(ticket), int(time.time())))
+                        digest(ticket), claimed))
     except (KeyError, TypeError, sqlite3.Error, RecursionError, OverflowError):
         raise ValueError("cannot consume local approval") from None
 

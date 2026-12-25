@@ -14,6 +14,11 @@ def worker(_source, _args, _payload, folder, _write):
 
 
 class StopPublicationTests(LocalCase):
+    def setUp(self):
+        super().setUp()
+        # These synthetic worker tests must still run on hosts without bwrap.
+        self.enterContext(patch.object(isolation, "preflight", return_value=None))
+
     def test_stop_wins_before_final_authorization(self):
         req = self.request("demo")
         signed = self.signed(req)
