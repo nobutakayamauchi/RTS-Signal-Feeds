@@ -170,6 +170,14 @@ def confirmation(ticket):
     }
 
 
+def _require_unspent(db, uid, request):
+    """Shared by the consent display, signer and atomic dispatch checks."""
+    require(not db.execute(
+        "SELECT 1 FROM spent WHERE id=? OR "
+        "(project=? AND job=? AND (trial=? OR state!='DONE'))",
+        (uid, PROJECT, request.job, request.trial)).fetchone())
+
+
 @_audited
 def execute(host, archive, request, ticket, signature):
     """Consume before dispatch. Never retry an ambiguous outcome."""
@@ -183,10 +191,7 @@ def execute(host, archive, request, ticket, signature):
             expected, _ = _envelope(host, db, *args)
             require(ticket == expected)
             verify(host.owner, signature, ticket)
-            require(not db.execute(
-                "SELECT 1 FROM spent WHERE id=? OR "
-                "(project=? AND job=? AND (trial=? OR state!='DONE'))",
-                (token["id"], PROJECT, request.job, request.trial)).fetchone())
+            _require_unspent(db, token["id"], request)
 
         # Don't start a probe for an invalid request or block stop/revocation
         # while it runs. Recheck the full authorization atomically with INSERT.
